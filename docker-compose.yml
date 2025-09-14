@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: fast-api-template
+    ports:
+      - "8000:8000"
+    
+    command: uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/postgres
+      - ECHO_SQL=False
+    volumes:
+      - .:/app:delegated
+    user: "1000:1000"
+    depends_on: 
+      - db
+
+
+volumes:
+  postgres_data:
